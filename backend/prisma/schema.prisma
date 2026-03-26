@@ -1,0 +1,93 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+model Parent {
+  id        Int       @id @default(autoincrement())
+  name      String
+  phone     String
+  email     String    @unique
+  createdAt DateTime  @default(now()) @map("created_at")
+  students  Student[]
+
+  @@map("parents")
+}
+
+model Student {
+  id            Int                 @id @default(autoincrement())
+  name          String
+  dob           DateTime            @db.Date
+  gender        Gender
+  currentGrade  String              @map("current_grade")
+  parentId      Int                 @map("parent_id")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  parent        Parent              @relation(fields: [parentId], references: [id])
+  registrations ClassRegistration[]
+  subscriptions Subscription[]
+
+  @@map("students")
+}
+
+model Class {
+  id            Int                 @id @default(autoincrement())
+  name          String
+  subject       String
+  dayOfWeek     DayOfWeek           @map("day_of_week")
+  timeSlot      String              @map("time_slot") // "HH:MM-HH:MM"
+  teacherName   String              @map("teacher_name")
+  maxStudents   Int                 @map("max_students")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  registrations ClassRegistration[]
+
+  @@map("classes")
+}
+
+model ClassRegistration {
+  id           Int      @id @default(autoincrement())
+  classId      Int      @map("class_id")
+  studentId    Int      @map("student_id")
+  registeredAt DateTime @default(now()) @map("registered_at")
+  class        Class    @relation(fields: [classId], references: [id])
+  student      Student  @relation(fields: [studentId], references: [id])
+
+  @@unique([classId, studentId])
+  @@map("class_registrations")
+}
+
+model Subscription {
+  id            Int      @id @default(autoincrement())
+  studentId     Int      @map("student_id")
+  packageName   String   @map("package_name")
+  startDate     DateTime @map("start_date") @db.Date
+  endDate       DateTime @map("end_date") @db.Date
+  totalSessions Int      @map("total_sessions")
+  usedSessions  Int      @default(0) @map("used_sessions")
+  createdAt     DateTime @default(now()) @map("created_at")
+  student       Student  @relation(fields: [studentId], references: [id])
+
+  @@map("subscriptions")
+}

@@ -1,0 +1,19 @@
+node_modules
+build
+.vscode
+scripts
+*.txt
+# dotenv environment variable files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+# parcel-bundler cache (https://parceljs.org/)
+.cache
+.parcel-cache
+
+# Custom ignores
+**/interactive-logs/
+**/test-logs/
+**/logs/
